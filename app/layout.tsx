@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Archivo } from 'next/font/google';
+import { Archivo, Inter } from 'next/font/google';
 import localFont from 'next/font/local';
 import { headers } from 'next/headers';
 import { Header } from '@/components/Header';
@@ -23,6 +23,9 @@ const archivo = Archivo({
   display: 'swap',
   variable: '--font-archivo',
 });
+
+// Inter – písmo hlavičky, pásu s ľadom, úvodnej stránky a päty (ako NHL.com).
+const inter = Inter({ subsets: ['latin', 'latin-ext'], display: 'swap', variable: '--font-inter' });
 
 // ISport Display – vlastné písmo značky. Condensed na nadpisy a ceny, široké na veľké nápisy.
 const display = localFont({
@@ -71,7 +74,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const { locale, dict } = await getClientDict();
 
   return (
-    <html lang={locale} className={`${archivo.variable} ${display.variable} ${displayWide.variable}`}>
+    <html lang={locale} className={`${archivo.variable} ${inter.variable} ${display.variable} ${displayWide.variable}`}>
       <body>
         <I18nProvider locale={locale} dict={dict}>
         <a href="#obsah" className="sr-only skip">

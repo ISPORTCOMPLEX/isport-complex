@@ -118,13 +118,13 @@ export async function listArticles(category: string | null, page: number) {
   return { total, pages: Math.max(1, Math.ceil(total / PER_PAGE)), items: rows.map(toCard) };
 }
 
-// Úvodná stránka: pripnutý (alebo najnovší) článok + ďalšie tri.
+// Úvodná stránka: pripnutý (alebo najnovší) článok, karty, zoznam správ a pás „Zaujímavosti“.
 export const homeArticles = cache(async (): Promise<ArticleCard[]> => {
   try {
     const rows = await prisma.article.findMany({
       where: liveWhere(),
       orderBy: [{ pinned: 'desc' }, { publishedAt: 'desc' }, { publishAt: 'desc' }],
-      take: 12, // hlavný + 3 karty pod ním + „Hlavné správy“ vedľa
+      take: 18, // hlavný + 3 karty + „Hlavné správy“ (8) + „Zaujímavosti“ (6)
       select: cardSelect,
     });
     return rows.map(toCard);
@@ -200,3 +200,18 @@ export async function articleVideos(): Promise<VideoItem[]> {
   }
   return out;
 }
+
+// Úvod: najnovšie články jednej kategórie (stĺpce Kempy a nábor, Oznamy, Turnaje a zápasy).
+export const latestInCategory = cache(async (category: string, take = 3): Promise<ArticleCard[]> => {
+  try {
+    const rows = await prisma.article.findMany({
+      where: { ...liveWhere(), category },
+      orderBy: [{ publishedAt: 'desc' }, { publishAt: 'desc' }],
+      take,
+      select: cardSelect,
+    });
+    return rows.map(toCard);
+  } catch {
+    return [];
+  }
+});

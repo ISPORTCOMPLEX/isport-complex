@@ -97,13 +97,14 @@ export function MegaNav({ ice, photos }: { ice: IceToday; photos: MegaPhotos }) 
   return (
     <div className="mm" ref={root}>
       <nav aria-label={tr('Hlavné menu')} className="mm__nav">
-        {link('/aktuality', 'Novinky')}
+        {link('/rezervacia', tr('Rezervácia'))}
         {trigger('lad', tr('Ľadová plocha'), under(pathname, ICE_PATHS))}
         {trigger('komplex', 'Komplex', under(pathname, KOMPLEX_PATHS))}
         {link('/pre-kluby', tr('Pre kluby'))}
+        {link('/aktuality', 'Novinky')}
         {link('/fotky', 'Fotky')}
         {link('/videa', tr('Videá'))}
-        {trigger('sutaz', tr('Súťaž'), under(pathname, SUTAZ_PATHS), ' mm__item--sutaz')}
+        {trigger('sutaz', tr('Súťaž tímov'), under(pathname, SUTAZ_PATHS), ' mm__item--sutaz')}
       </nav>
 
       {open ? <div className="mm__dim" aria-hidden="true" onClick={close} /> : null}

@@ -74,3 +74,27 @@ export async function loadSocial(articleId: string, userId: string | null): Prom
     return { likes: 0, dislikes: 0, mine: 0, comments: [], ok: false };
   }
 }
+
+// Počty pre zoznamy článkov (úvod): komentáre, páči sa, nepáči sa – jedným dotazom pre všetky články.
+export type SocialCount = { comments: number; likes: number; dislikes: number };
+export async function socialCounts(ids: string[]): Promise<Record<string, SocialCount>> {
+  const out: Record<string, SocialCount> = Object.fromEntries(ids.map((id) => [id, { comments: 0, likes: 0, dislikes: 0 }]));
+  if (!ids.length) return out;
+  try {
+    await ensureSocialTables();
+    const [reactions, comments] = await Promise.all([
+      prisma.articleReaction.groupBy({ by: ['articleId', 'value'], where: { articleId: { in: ids } }, _count: { _all: true } }),
+      prisma.articleComment.groupBy({ by: ['articleId'], where: { articleId: { in: ids }, hiddenAt: null, user: { deletedAt: null, bannedAt: null } }, _count: { _all: true } }),
+    ]);
+    for (const r of reactions) {
+      const o = out[r.articleId];
+      if (!o) continue;
+      if (r.value === 1) o.likes = r._count._all;
+      else if (r.value === -1) o.dislikes = r._count._all;
+    }
+    for (const c of comments) if (out[c.articleId]) out[c.articleId].comments = c._count._all;
+  } catch {
+    /* tabuľky ešte nie sú – počty ostanú nulové */
+  }
+  return out;
+}
